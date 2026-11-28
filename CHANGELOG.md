@@ -3,6 +3,9 @@
 A versão atual aparece no rodapé do menu principal. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-core.js`).
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.31.1 · 28/11/2026
+- 🎂 **Bolo com duas mordidas:** a velinha acende, a primeira mordida deixa o bolo pequenininho e a segunda come o resto (com vela e tudo) e ele some no granulado. O som acompanha: fósforo curtinho e duas mordidas.
+
 ## 1.31 · 28/11/2026
 - 🔊 **Cada bloco com o seu som:** ao fazer linha, o bloco toca um som que combina com a animação dele, no lugar da kalimba: a joaninha abre o casco e sai zumbindo, o ursinho dá duas mordidas e sai correndo, o bambu é cortado pela espada, o bolo tem fósforo, mordida e sopro… Quanto mais linhas de uma vez, mais agudo. Nos combos os pianos continuam tocando por cima.
 - ⚙️ **Som das animações:** botão novo nas Configurações, em Desempenho, para voltar à kalimba. O som do bloco só toca com a "Animação ao fazer linha" ligada. Para ouvir, toque no tema das peças nas Configurações.

@@ -307,7 +307,7 @@ Cada bloco ganha um som que acompanha a sua animação (seção acima). Feito na
 | 🧶 Crochê | "zíp" de fio puxado (um por fio, bem baixinho) | 0–800 |
 | 🧱 Tijolinhos | estalo da rachadura, tijolos caindo (baques graves espalhados) e cascalho | ~100 / 200–700 |
 | 🍉 Frutinhas | "plop" do canudo espetando, "slurp" de canudinho borbulhando, chupada seca no fim | ~240 / 240–890 / ~890 |
-| 🎂 Bolo | fósforo acendendo, "nhac" das três mordidas juntas, sopro "fff", "plim" do granulado | 0–160 / 300 / 500 / 620 |
+| 🎂 Bolo | fósforo bem curto, 1ª mordida (diminui), 2ª mordida (some; sem sopro desde a 1.31.1) | 0–60 / 300 / 480 |
 
 **Decidido (28/11/2026):**
 - O som do bloco **troca** a kalimba: com o som das animações ligado, a linha/coluna toca só o som do bloco. Do combo x2 em diante os "Mil pianos" continuam por cima (eles dizem o combo). Para não perder a dica de quantas linhas, o som do bloco fica um pouco mais agudo a cada linha extra.

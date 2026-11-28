@@ -310,8 +310,7 @@ const CLR_SOM={
     nz(t+.25,.45,.05,'bandpass',3500,.6,.15,.05); },
   fruit(t,p){ osc('sine',380*p,950*p,t+.24,.05,.14,.003,.05); nz(t+.3,.58,.1,'bandpass',900,2,.1,.1,1800);
     for(let k=0;k<9;k++) osc('sine',somRnd(450,900)*p,somRnd(900,1400)*p,t+.3+k*.065,.03,.05,.003,.05); nz(t+.89,.12,.1,'bandpass',1300,2,.05,.01,600); },
-  candy(t,p){ nz(t,.14,.12,'highpass',3200,.7,.1,.002,1500); nz(t+.05,.14,.06,'bandpass',600,.8,.1,.02);
-    somMordida(t+.3,1); nz(t+.5,.18,.09,'bandpass',900,.6,.15,.04,500); bell(2349*p,t+.62,.5,.07,.4); bell(3136*p,t+.68,.4,.04,.4); }
+  candy(t,p){ nz(t,.06,.1,'highpass',3200,.7,.05,.002,1800); somMordida(t+.3,1); somMordida(t+.48,1.1); }
 };
 let clrSomUlt=0;
 /* toca o som do bloco do tema atual, se estiver ligado (devolve false para a kalimba tocar no lugar) */
