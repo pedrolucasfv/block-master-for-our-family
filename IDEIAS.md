@@ -281,7 +281,7 @@ Falta decidir: se a linha inteira ganha um efeito de grupo (revoada, corte únic
 ---
 
 ## 🔊 Sons das animações (ao limpar linha/coluna) ✅ feito (1.31)
-Cada bloco ganha um som que acompanha a sua animação (seção acima). Feito na 1.31: `CLR_SOM` (um por tema) e `clrSomToca` em `js/04-audio.js`, chamado pelo `SFX.clear` (uma vez por jogada, no lugar da kalimba). A tabela abaixo foi o rascunho seguido.
+Cada bloco ganha um som que acompanha a sua animação (seção acima). Feito na 1.31 com som sintetizado (ninguém gostou); na 1.32 virou arquivo gravado no ElevenLabs: `sons/blocos/bloco-<tema>.mp3`, tocado por `clrSomToca` em `js/04-audio.js`, chamado pelo `SFX.clear` (uma vez por jogada, no lugar da kalimba). Falta o da 🍬 Bala (sem arquivo = kalimba). A tabela abaixo foi o rascunho.
 
 **Como é hoje:** tudo é som sintetizado na hora (sem arquivo, funciona offline) em `js/04-audio.js`, com os ajudantes `osc`, `nz` (ruído com filtro), `bell`, `pad`, `glitter`, `impact`, `playBuf(TIK()/TOK()/WOOD())`. A linha/coluna toca `SFX.clear(combo,lines,chain)`: kalimba (uma nota a mais por linha extra) e, do combo x2 em diante, os "Mil pianos". As animações ficam no `06-board.js` (`spawnClear` → `CLR_SKIN[tema]`), e `spawnClear` é chamado **uma vez por casa** (8 a 16 vezes numa jogada).
 
@@ -307,7 +307,7 @@ Cada bloco ganha um som que acompanha a sua animação (seção acima). Feito na
 | 🧶 Crochê | "zíp" de fio puxado (um por fio, bem baixinho) | 0–800 |
 | 🧱 Tijolinhos | estalo da rachadura, tijolos caindo (baques graves espalhados) e cascalho | ~100 / 200–700 |
 | 🍉 Frutinhas | "plop" do canudo espetando, "slurp" de canudinho borbulhando, chupada seca no fim | ~240 / 240–890 / ~890 |
-| 🎂 Bolo | fósforo bem curto, 1ª mordida (diminui), 2ª mordida (some; sem sopro desde a 1.31.1) | 0–60 / 300 / 480 |
+| 🎂 Bolo | fósforo acendendo, "nhac" das três mordidas juntas, sopro "fff", "plim" do granulado | 0–160 / 300 / 500 / 620 |
 
 **Decidido (28/11/2026):**
 - O som do bloco **troca** a kalimba: com o som das animações ligado, a linha/coluna toca só o som do bloco. Do combo x2 em diante os "Mil pianos" continuam por cima (eles dizem o combo). Para não perder a dica de quantas linhas, o som do bloco fica um pouco mais agudo a cada linha extra.
