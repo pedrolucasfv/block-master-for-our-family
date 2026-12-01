@@ -96,8 +96,10 @@ function campSave(slot,st){ store.set('ddb_camp_'+slot,st); }
 function campTotal(st){ return Object.values(st.stars).reduce((a,b)=>a+b,0); }
 function campWTotal(st,w){ return CWD(w).phases.reduce((a,_,i)=>a+(st.stars[ck(w,i+1)]||0),0); }
 /* um mundo abre quando o chefão do mundo anterior é vencido */
-function campWOpen(st,w){ return w===1||devAll()||(st.stars[ck(w-1,CWD(w-1).phases.length)]||0)>0; }
-function campOpen(st,w,n){ return campWOpen(st,w)&&(n===1||devAll()||(st.stars[ck(w,n-1)]||0)>0); }
+/* alguma fase do mundo w, da n em diante, já tem estrelas (à prova de progresso inconsistente: se a de depois foi vencida, esta abre também) */
+function campTemDepois(st,w,n){ const L=CWD(w).phases.length; for(let i=n;i<=L;i++) if((st.stars[ck(w,i)]||0)>0) return true; return false; }
+function campWOpen(st,w){ return w===1||devAll()||(st.stars[ck(w-1,CWD(w-1).phases.length)]||0)>0||campTemDepois(st,w,1); }
+function campOpen(st,w,n){ return campWOpen(st,w)&&(n===1||devAll()||(st.stars[ck(w,n-1)]||0)>0||campTemDepois(st,w,n)); }
 function campAllGold(st,w){ return CWD(w).phases.every((_,i)=>(st.stars[ck(w,i+1)]||0)>=3); }
 /* chiclete: um chiclete do tabuleiro gruda numa casa vizinha vazia (sem fechar linha sozinho) */
 function gumSpread(eng){
@@ -151,7 +153,7 @@ function campStarsCalc(def,sc,cp,att){
 const isTurnType=t=>t==='coop';
 /* regras de cada fase (o anfitrião calcula; os outros só mostram) */
 function campHook(cfg){
-  const ph=cfg.camp.ph, w=cfg.camp.w||1, W=CWD(w), def=W.phases[ph-1], BS=BOSSES[W.boss], P=cfg.players.length, sc=campScale(def,P), hk={noRegen:def.setup==='puzzle',def,sc};
+  const ph=cfg.camp.ph, w=cfg.camp.w||1, W=CWD(w), def=W.phases[ph-1], BS=BOSSES[W.boss], P=cfg.players.length, sc=campScale(def,P), hk={noRegen:def.setup==='puzzle',def,sc,teste:devAll()}; /* teste: "Modo teste: tudo liberado" ligado, a fase é só treino e nada é salvo */
   const cnt=(b,f)=>{ let n=0; for(const row of b) for(const v of row) if(v&&f(v)) n++; return n; };
   hk.init=H=>{
     const e=H.bd.all.eng, rnd=makeRng(cfg.seed+'|camp');
@@ -318,6 +320,7 @@ function campHook(cfg){
   };
   hk.onEnd=over=>{
     const cp=SH.H.cp; over.win=cp.win; over.stars=cp.stars; over.msg=cp.msg; over.camp={w,ph,slot:cfg.camp.slot}; over.cp={placed:cp.placed,lines:cp.lines,score:cp.score,el:cp.el,used:cp.used.length};
+    if(hk.teste) return; /* modo teste: sem estrelas e sem prêmio do mundo */
     const slot=cfg.camp.slot, st=campLoad(slot), k=ck(w,ph);
     if(cp.win){ st.stars[k]=Math.max(st.stars[k]||0,cp.stars); over.best=st.stars[k]; }
     campSave(slot,st);
@@ -325,7 +328,7 @@ function campHook(cfg){
   };
   hk.over=info=>{
     const s=SH; cancelDrag(); $('#timebar').classList.remove('hp');
-    if(info.win&&def.goal==='boss'&&unlockSkin(W.reward)) info.won=W.reward;
+    if(info.win&&def.goal==='boss'&&!hk.teste&&unlockSkin(W.reward)) info.won=W.reward;
     if(info.gold&&unlockSkin(info.gold)) info.won=info.gold;
     if(info.gold&&unlockGold(info.gold)) info.goldNew=1;
     setTimeout(()=>{ if(SH!==s) return;
@@ -345,7 +348,8 @@ function campPauseInfo(){
 function campEnd(info,cfg){
   const ph=cfg.camp.ph, w=cfg.camp.w||1, W=CWD(w), def=W.phases[ph-1], sc=campScale(def,cfg.players.length), solo=!!cfg.solo, host=solo||NET.role==='A';
   const next=ph<W.phases.length?[w,ph+1]:CWORLDS[w]?[w+1,1]:null, cp=info.cp||{};
-  let body=`<p class="reason">${def.icon} Mundo ${w} · Fase ${ph} · ${esc(def.name)}</p>`;
+  const teste=!!(SH&&SH.hook&&SH.hook.teste);
+  let body=(teste?CAMP_TESTE:'')+`<p class="reason">${def.icon} Mundo ${w} · Fase ${ph} · ${esc(def.name)}</p>`;
   if(info.win){ body+=`<div class="stars3">${[1,2,3].map(i=>`<span class="${i<=info.stars?'on':''}">★</span>`).join('')}</div><div class="winner win">Fase concluída!</div>`;
     const tx=campStarTxt(def,sc); body+=`<p class="muted">★★ ${tx[0]} · ★★★ ${tx[1]}${cp.used?' · com ajuda, no máximo ★★':''}</p>`;
     if(info.won&&def.goal==='boss') body+=`<p class="newbest">🏆 Você derrotou ${esc(bossArt(BOSSES[W.boss]))}! Novo tema de peças liberado: ${SKIN_L[W.reward]} (nas Configurações).${CWORLDS[w]?` O Mundo ${w+1} · ${CWORLDS[w].icon} ${esc(CWORLDS[w].name)} foi aberto!`:''}</p>`;
@@ -360,11 +364,13 @@ function campEnd(info,cfg){
   } else body+=`<p class="muted">Quem criou a sala escolhe a próxima fase.</p>`;
   btns.push({t:solo?'Mapa':'Voltar à sala',cls:'ghost',on:()=>{ if(solo){ closeEnd(); SH=null; IN=null; openCamp(w); } else backToRoom(); }});
   openEnd(body,btns);
-  if(solo){ rkCampEnd(info,cfg); rkPhaseBox(w,ph); }
+  if(solo){ if(!teste) rkCampEnd(info,cfg); rkPhaseBox(w,ph); }
 }
 function campGo(ph,cfg,w){ w=w||cfg.camp.w||1; closeEnd(); if(cfg.solo){ SH=null; startCampSolo(w,ph); } else { NET.lobby.w=w; NET.lobby.ph=ph; hostStart(true); } }
+/* aviso grande do modo teste (no começo e no fim da fase) */
+const CAMP_TESTE='<div class="testeav">🧪 MODO TESTE<small>Tudo liberado: esta fase não salva estrelas, recordes nem ranking</small></div>';
 function startCampSolo(w,ph){
-  const st=campLoad('solo'), def=CWD(w).phases[ph-1], k=ck(w,ph); st.att[k]=(st.att[k]||0)+1; campSave('solo',st);
+  const st=campLoad('solo'), def=CWD(w).phases[ph-1], k=ck(w,ph); st.att[k]=(st.att[k]||0)+1; if(!devAll()) campSave('solo',st);
   ac(); startShared({type:'camp',solo:true,me:'A',players:['A'],opts:campOpts(def),seed:'C|'+Date.now()+'|'+Math.random().toString(36).slice(2),round:st.att[k],size:8,camp:{w,ph,helps:campHelps(st),slot:'solo',att:st.att[k]}});
 }
 /* mapa do mundo */
@@ -465,7 +471,7 @@ function campIntro(w,ph){
   const sc=campScale(def,1), st=campLoad('solo'), tx=campStarTxt(def,sc), s=st.stars[ck(w,ph)]||0;
   /* no topo, o chefão grande (ou o ícone da fase); as estrelas em três cartões, acesos os que você já tem */
   const top=def.goal==='boss'?`<div class="introboss">${BOSSES[W.boss].svg}</div>`:`<div class="introic">${def.icon}</div>`;
-  openEnd(`${top}<small class="muted">Fase ${ph}</small><h2>${esc(def.name)}</h2><p class="reason" style="margin:6px 0 12px">${esc(campDesc(def,sc,w))}</p>
+  openEnd(`${devAll()?CAMP_TESTE:''}${top}<small class="muted">Fase ${ph}</small><h2>${esc(def.name)}</h2><p class="reason" style="margin:6px 0 12px">${esc(campDesc(def,sc,w))}</p>
     <div class="starsc">${['completar',tx[0],tx[1]].map((t,i)=>`<div class="${i<s?'on':''}"><span>${'★'.repeat(i+1)}</span><small>${t}</small></div>`).join('')}</div>
     <p class="muted" style="margin-top:8px">${s?`Seu melhor: ${'★'.repeat(s)}`:'Ainda não concluída'} · usar ajuda limita a ★★</p><div id="rkPhase"></div>`,
     [{t:'Começar',cls:'primary',on:()=>{ closeEnd(); startCampSolo(w,ph); }},{t:'Voltar',cls:'ghost',on:closeEnd}]);

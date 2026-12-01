@@ -3,6 +3,11 @@
 A versão atual aparece no rodapé do menu principal. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-core.js`).
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.32.1 · 01/12/2026
+- ☁️ **Progresso na nuvem sem perder nada:** ao sincronizar, o jogo agora sempre junta o melhor do aparelho e da nuvem. Estrelas, recordes e temas nunca somem, e a pergunta "Qual progresso usar?" não aparece mais.
+- 🗺️ **Mapa da campanha:** uma fase nunca fica trancada se você já tem estrelas numa fase depois dela.
+- 🧪 **Modo teste:** com "tudo liberado", as fases da campanha viram treino: não salvam estrelas, recordes nem ranking, e uma faixa amarela avisa na tela.
+
 ## 1.32 · 28/11/2026
 - 🔊 **Sons novos dos blocos:** os sons de linha agora são gravados, um para cada bloco: o bambu cortado pela espada, a joaninha voando, os tijolos caindo, o ursinho, o robô, o bolo e todos os outros. A Bala ainda não tem som próprio e continua com a kalimba. Para ouvir, toque no tema das peças nas Configurações.
 

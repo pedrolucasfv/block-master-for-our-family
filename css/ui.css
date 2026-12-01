@@ -443,10 +443,6 @@ input.code.pin::placeholder{letter-spacing:1px;font-size:16px;text-transform:non
 .campmap .cnode{position:relative;z-index:1}
 .cnode.plush.boss{min-height:86px}.cnode.plush.boss .cic{font-size:40px;width:54px;height:54px}.cnode.plush.boss .cnm{font-size:18px}
 /* qual progresso usar: este aparelho ou a nuvem (js/20-pin.js) */
-.pgop{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;background:color-mix(in srgb,currentColor 5%,transparent);border:2px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}
-.pgop b{font-size:15px}.pgop span{opacity:.85}
-.pgop.novo{border-color:#f3c22f}
-.pgop em{position:absolute;top:8px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:#f3c22f;color:#3a2a00;border-radius:8px;padding:1px 7px}
 /* sugestões (js/27-sugestoes.js): cartões, etiquetas coloridas, conversa e quadro de quem cuida do jogo */
 #sugBody{display:flex;flex-direction:column;gap:10px}
 .sgtop{display:flex;align-items:center;gap:10px}.sgtop h1{flex:1;margin:0}.sgtop .btn{flex:none;width:auto;padding:10px 16px}
@@ -563,3 +559,8 @@ textarea.sgta{font:inherit;font-size:15px;line-height:1.4;word-break:normal;min-
 .tmapa{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(180px,60%);margin:10px auto 4px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--muted) 18%,transparent)}
 .tmapa i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--muted) 30%,transparent)}
 #spRank .tmapa{width:min(260px,90%)}
+/* modo teste (tudo liberado) na campanha: faixa no jogo e aviso no começo/fim da fase */
+.testeb{display:none}
+#game.teste .testeb{display:block;width:100%;margin-top:6px;padding:6px 10px;border-radius:14px;font-weight:900;font-size:16px;letter-spacing:.5px;text-align:center;color:#3a2a00;background:repeating-linear-gradient(-45deg,#ffd23f 0 14px,#ffb300 14px 28px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.testeav{margin:0 0 10px;padding:10px 12px;border-radius:14px;font-weight:900;font-size:22px;color:#3a2a00;background:repeating-linear-gradient(-45deg,#ffd23f 0 14px,#ffb300 14px 28px)}
+.testeav small{display:block;font-size:13px;font-weight:700;margin-top:2px}

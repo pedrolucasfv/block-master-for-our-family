@@ -81,7 +81,7 @@ let D=null;
 function duelLeft(){ return TIMES[D.o.time]*1000-D.elapsed; }
 function finalOn(){ return D.o.final && TIMES[D.o.time]>0 && duelLeft()<=30000; }
 function startDuel(cfg){
-  closeEnd(); IN=null; SH=null; setN(8); MK=null; setForceSkin(null); bossHide();
+  closeEnd(); IN=null; SH=null; setN(8); MK=null; setForceSkin(null); bossHide(); $('#game').classList.remove('teste');
   const o=cfg.opts, eng=new Engine(o);
   if(o.obstacles) eng.addStones(makeRng(cfg.seed+'|obs'),6);
   if(cfg.handicapMe) eng.addStones(makeRng(cfg.seed+'|hc'),3);

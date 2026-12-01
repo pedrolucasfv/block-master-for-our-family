@@ -27,6 +27,7 @@ function startShared(cfg){
   closeEnd(); D=null; IN=null; TMAP=null; caboRender(); terrRender(); setN(cfg.size||8); setForceSkin(cfg.type==='camp'?campSkin(cfg):null); setWorldLook(cfg.type==='camp'?(cfg.camp.w||1):null); bossHide();
   const o=cfg.opts, me=cfg.me||NET.role, host=!!cfg.solo||me==='A', ids=cfg.players, ts=cfg.type==='tsplit';
   SH={cfg,o,type:cfg.type,me,host,ids,view:null,pv:null,playing:false,over:false,paused:false,elapsed:0,lastTick:0,lastEv:0,lastBlind:0,pending:null,lastSync:0,remAt:null,markMode:false,mkKey:'',tapMode:null,frozenUntil:0,hook:cfg.type==='camp'?campHook(cfg):null};
+  $('#game').classList.toggle('teste',!!(SH.hook&&SH.hook.teste)); /* faixa do modo teste na campanha */
   if(host){
     const bd={}; (ts?['az','la']:['all']).forEach(k=>{ const eng=new Engine(o); if(o.obstacles) eng.addStones(makeRng(cfg.seed+'|obs'),N>8?9:6); bd[k]={eng,hold:null,marks:{c:[],r:[],k:[]},sc:0,shield:0}; });
     /* nos times, o jogador na mesma posição de cada time recebe as mesmas peças */
