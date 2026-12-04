@@ -15,6 +15,7 @@ Ordem sugerida, pensando no que já existe no código e no que depende do quê. 
 | 5 | 🏰 Território | ✅ feito (1.27) | Duelo ao vivo + tabuleiro dividido + mapa igual para todos + bloco de tinta | Combo/tabuleiro limpo pintarem algo a mais |
 | 6 | 🥔 Batata quente na sala | M | Em cima do co-op em turnos do tabuleiro único | 1 ou 3 peças por vez; vidas |
 | 7 | 👀 Assistir quem está jogando | M/G | Precisa de tabela nova no banco (presença + retrato da partida) | Detalhes da permissão |
+| — | 👨‍👩‍👧 Famílias (espaços tipo clã) | ✅ 1ª versão feita (1.33) | Estrutura + rankings internos + emoji da principal no ranking. Depois vira a casa da Liga, da missão coletiva, do mural e do "assistir" | O que entra na 2ª versão (ver "Para depois" na seção 5c) |
 | 8 | 🧢 Times com técnico | G | O mais complexo; **refinar antes** de começar | Estoque/fichas; bandeja ou peça a peça; time com 1 pessoa |
 | — | ✨ Animação própria de cada bloco ao limpar | ✅ feito (1.28–1.30) | Todos os blocos têm a sua (as antigas refeitas no mesmo nível na 1.30); ajustes vão em 1.x.y. Ver seção "Animações dos blocos" | Efeito de linha inteira |
 | — | 🔊 Som próprio de cada animação de linha | ✅ feito (1.31) | Troca a kalimba; botão "Som das animações"; toca ao escolher o tema. Ver seção "Sons das animações" | Ajustar cada som ouvindo no celular (1.31.y) |
@@ -128,6 +129,58 @@ Hoje o "perfil" é só um quadro dentro das Configurações (apelido, foto, bord
 - Para os outros verem a sua foto e os números, a foto e um resumo precisam ir para a nuvem (junto com o progresso do PIN).
 
 **Em aberto:** ver o perfil dos outros (sim/não); subir a foto para a nuvem; o que mais entra (conquistas detalhadas? histórico de partidas?).
+
+---
+
+## 5c. 👨‍👩‍👧 Famílias (espaços tipo clã/guilda) ✅ 1ª versão feita na 1.33
+Grupos dentro do jogo, com líderes que aceitam quem entra, e rankings só dos membros. Os rankings gerais continuam como estão.
+
+**Combinado (04/12/2026):**
+- **Até 3 famílias por pessoa**, uma delas a **principal** (aparece ao lado do nome; é por ela que a pessoa contaria em disputas entre famílias, se um dia existirem). Motivo: famílias reais se sobrepõem (lado do pai, da mãe, sogros); os pontos são de cada um, então estar em duas não duplica nada.
+- **Privada por padrão:** não aparece em busca; só entra com convite.
+- **1ª versão = só estrutura + rankings internos.** O resto fica para depois.
+- **Disputas entre famílias: fora por enquanto.**
+
+**Estrutura da 1ª versão:**
+- **Papéis:** fundador (quem criou), líderes (vários), membros. Líder aceita/recusa pedidos, remove membro, edita nome/emblema. Só o fundador promove/rebaixa líderes, passa o posto de fundador e apaga a família.
+- **Entrar:** link/QR de convite (`?f=id`, como `?d=`/`?s=`). Convite de líder entra direto; convite de membro vira pedido para os líderes, com aviso no celular (`19-avisos.js`).
+- **Sair e casos chatos:** qualquer um sai quando quiser; se o último líder sair ou sumir por 60 dias, o membro mais antigo vira líder.
+- **Identidade:** nome + PIN que já existem (`rk_dono`, `pinGarantir` antes de entrar/criar).
+- **Visual:** nome (sem quase-iguais, como `rk_base`), emoji/brasão e cor.
+- **Rankings internos:** os que já existem filtrados pelos membros: recorde por fase da campanha, Desafio do dia (do dia e vitórias do mês), ranking geral. Sem internet, mostra a última cópia guardada.
+- Textos novos com tradução no `22-ja.js`.
+
+**Para depois (não entram na 1ª versão):** campeão da semana (Liga da família) · missão coletiva com barra de progresso · mural das melhores partidas · "assistir" com permissão por família (seção 6) · rivalidade interna e família primeiro na lista do desafio · aniversários cadastrados na família (resolve o "onde cadastrar" da seção 5) · mural de recados (cuidado com moderação, tem criança) · família pública opcional · disputas entre famílias (ranking pela média dos 5 melhores, guerra no fim de semana, família × família).
+
+**Decidido (04/12/2026, confirmado):** até **30 membros**; quem foi removido e abre o link de novo **sempre vira pedido** (nunca entra direto), e o líder pode **trocar o link** para invalidar os antigos; **tela própria `#fam`** (aberta pelo Perfil e pelo ranking), e os rankings ganham um filtro "🌎 Todos · 🦁 Família X" no lugar onde já aparecem.
+
+### Plano de implementação da 1ª versão (feito na 1.33)
+**Arquivos novos:** `supabase/familias.sql` (rodar depois de `sugestoes-e-nomes.sql`) e `js/31-familias.js`; tela `#fam` no `index.html`; estilos no `css/ui.css`; linha nova na tabela do `CLAUDE.md`.
+
+**1. Banco (`supabase/familias.sql`)**
+- `familias(id text pk, nome, emoji, cor, fundador → jogadores.chave, cod text unique, cod_lider text unique, criada)`: sem regra de leitura (privada), só as funções leem.
+- `fam_membros(fam → familias on delete cascade, chave → jogadores on delete/update cascade, papel 'fundador'|'lider'|'membro', principal bool, entrou, pk(fam, chave))`. Índice único parcial: uma principal por pessoa. `on update cascade` faz o `trocar_nome` levar a família junto, sem mexer nele.
+- `fam_pedidos(fam, chave, quando, pk(fam, chave))` e `fam_removidos(fam, chave)` (para o link virar pedido).
+- Funções (todas `security definer`, conferem o PIN com `rk_dono(k, true)` — família exige PIN):
+  - `fam_criar(nome, emoji, cor)` → id. Nome sem quase-iguais entre famílias (`rk_base`), sem "ADM" (`rk_tem_adm`), limite de 3 por pessoa.
+  - `fam_minhas()` → minhas famílias com papel, principal, nº de membros e nº de pedidos (para líder).
+  - `fam_ver(id)` → membros, papéis, pedidos (só se for membro). Aqui também roda a **sucessão preguiçosa**: se nenhum líder jogou em 60 dias (`jogadores.atualizado`), o membro mais antigo que jogou vira líder.
+  - `fam_link(cod)` → nome/emoji/nº de membros (para a tela de convite); `fam_entrar(cod)`: `cod_lider` entra direto (exceto removidos), `cod` vira pedido; avisa os líderes.
+  - `fam_responder(id, chave, aceitar)`, `fam_remover(id, chave)`, `fam_papel(id, chave, papel)` (só fundador), `fam_passar(id, chave)` (fundador), `fam_editar(id, nome, emoji, cor)`, `fam_trocar_link(id)`, `fam_sair(id)` (fundador que sai passa o posto ao líder/membro mais antigo; último a sair apaga a família), `fam_apagar(id)`, `fam_principal(id)`.
+  - Rankings: `fam_rank_geral(id, 'estrelas'|'solo')`, `fam_rank_fase(id, fase)`, `fam_rank_dia(id, dia, var)`, `fam_vitorias_mes(id, mes, var)` — as mesmas consultas de hoje com `join fam_membros`, só para membros.
+- Avisos (`aviso_para` + `mandar_avisos`): pedido novo → líderes (`?fam=id`); aceito → quem pediu.
+
+**2. Jogo (`js/31-familias.js`)**
+- Cache `ddb_fam` (minhas famílias + principal) e `ddb_famrk` (últimos rankings, para mostrar sem internet). `famAtualizar()` ao abrir o jogo, depois do PIN.
+- Tela `#fam`: lista das minhas famílias (⭐ na principal) → uma família: membros com papel, pedidos (líder aceita/recusa), botões de convite (link normal e "entra direto" para líder; compartilhar por WhatsApp como o `dsShare`, e QR), editar, sair. "Criar família" (até 3) e "Entrar com link".
+- `?f=código` (como `dsFromLink`/`slFromLink`): mostra a família e o botão "Pedir para entrar"/"Entrar"; sem PIN, `pinGarantir` primeiro. `avGo` ganha `?fam=id`.
+- Filtro nos rankings: chips "🌎 Todos" + uma por família em `rkOpenGeneral`, `rkPhaseBox` e `rkDailyBox` (com a escolha lembrada em `ddb_famfiltro`); com família escolhida, usa as funções `fam_rank_*`.
+- Entrada: quadro "👨‍👩‍👧 Famílias" no Perfil (Ajustes) e botão na tela de ranking.
+- `voltarAcao` fecha a tela; tudo traduzido no `22-ja.js` (`textos-sem-traducao.py`).
+
+**3. Fechamento:** `CHANGELOG.md` (1.33), `subir-versao.py 1.33`, linha no `CLAUDE.md`, teste com Playwright (página sem `pageerror`, tela e filtro com o banco desligado e ligado). **O SQL precisa ser rodado no Supabase por quem cuida do projeto antes de publicar** (sem ele, a tela mostra "Famílias indisponíveis").
+
+**Emoji da família principal ao lado do nome nos rankings gerais:** entrou na 1.33 (só o emoji, nunca o nome da família). Fica de fora tudo da lista "Para depois".
 
 ---
 

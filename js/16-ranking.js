@@ -66,7 +66,7 @@ const RK_SEM=['D','S','T','Q','Q','S','S'];
 function rkDailyBox(sel,key){
   const box=$(sel); if(!box) return; if(!rkOn()){ box.hidden=true; return; }
   const k=rkDayOf(key), hoje=diaBR(), st={modo:'dia',dia:k.dia,mes:rkMonth(k.dia,0)}, venc={}, me=myNick().toLowerCase();
-  box.innerHTML=`<div class="tabs rktabs"><button type="button" data-m="dia" class="sel">📅 Ranking do dia</button><button type="button" data-m="mes">🥇 Vitórias do mês</button></div>
+  box.innerHTML=famChips()+`<div class="tabs rktabs"><button type="button" data-m="dia" class="sel">📅 Ranking do dia</button><button type="button" data-m="mes">🥇 Vitórias do mês</button></div>
     <div class="rkcal"><div class="rkmes"><button type="button" class="chip" data-d="-1" aria-label="Mês anterior">‹</button><b></b><button type="button" class="chip" data-d="1" aria-label="Próximo mês">›</button></div><div class="rkgrid"></div></div>
     <p class="rkdia"></p><div class="rklist"></div>`+rkNoNick();
   const list=box.querySelector('.rklist'), lab=box.querySelector('.rkmes b'), next=box.querySelector('[data-d="1"]'), grid=box.querySelector('.rkgrid'), dl=store.get('ddb_daily',{});
@@ -80,64 +80,87 @@ function rkDailyBox(sel,key){
     grid.innerHTML=h;
     grid.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{ st.dia=b.dataset.day; st.modo='dia'; tabs(); load(); }));
   };
-  /* quem ficou em 1º em cada dia do mês (para a medalha no calendário) */
-  const vencMes=()=>{ const [y,m]=st.mes.split('-').map(Number), fim=`${st.mes.slice(0,8)}${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
-    if(venc['_'+st.mes]) return; venc['_'+st.mes]=1;
+  /* quem ficou em 1º em cada dia do mês (para a medalha no calendário); com família escolhida no filtro, o 1º da família */
+  const vencMes=()=>{ const [y,m]=st.mes.split('-').map(Number), fim=`${st.mes.slice(0,8)}${String(new Date(y,m,0).getDate()).padStart(2,'0')}`, fam=famFiltro();
+    if(venc['_'+fam+st.mes]) return; venc['_'+fam+st.mes]=1;
+    if(fam){ famRk('fam_vencedores_mes',{p_id:fam,p_mes:st.mes,p_var:k.v}).then(r=>{ if(fam!==famFiltro()) return; r.forEach(x=>{ venc[x.dia]=x.chave; }); if(box.isConnected) cal(); }).catch(()=>{}); return; }
     rkFetch(`diario?dia=gte.${st.mes}&dia=lte.${fim}&var=eq.${k.v}&select=dia,pontos,jogadores(nome)&order=pontos.desc,quando.asc&limit=2000`)
-      .then(r=>{ (r||[]).forEach(x=>{ if(!(x.dia in venc)) venc[x.dia]=((x.jogadores&&x.jogadores.nome)||'').toLowerCase(); }); if(box.isConnected) cal(); }).catch(()=>{}); };
+      .then(r=>{ if(famFiltro()) return; (r||[]).forEach(x=>{ if(!(x.dia in venc)) venc[x.dia]=((x.jogadores&&x.jogadores.nome)||'').toLowerCase(); }); if(box.isConnected) cal(); }).catch(()=>{}); };
+  /* vitórias do mês dentro da família: conta os dias em que cada um ficou em 1º da família */
+  const famVit=r=>{ const c={}; r.forEach(x=>{ const o=c[x.chave]||(c[x.chave]={nome:x.nome,em:x.fam_emoji,n:0}); o.n++; });
+    const l=Object.values(c).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)).map(x=>({nome:x.nome,em:x.em,txt:`${x.n} ${x.n==1?'vitória':'vitórias'}`})); l.velho=r.velho; return l; };
   const tabs=()=>box.querySelectorAll('.rktabs button').forEach(x=>x.classList.toggle('sel',x.dataset.m===st.modo));
   const load=()=>{
-    const dia=st.modo==='dia'; cal(); vencMes();
+    const dia=st.modo==='dia', fam=famFiltro(); cal(); vencMes();
     box.querySelector('.rkdia').textContent=dia?`🏆 ${nomeDia(st.dia)}`:`🥇 Quem mais ficou em 1º em ${RK_MES[+st.mes.split('-')[1]-1]}`;
     list.innerHTML='<p class="muted">Carregando…</p>';
-    const q=dia?rkFetch(`diario?dia=eq.${st.dia}&var=eq.${k.v}&select=pontos,linhas,jogadores(nome)&order=pontos.desc,quando.asc&limit=10`).then(r=>r.map(x=>({nome:(x.jogadores&&x.jogadores.nome)||'?',txt:`${fmtN(x.pontos)} pts`})))
+    const q=fam?(dia?famRk('fam_rank_dia',{p_id:fam,p_dia:st.dia,p_var:k.v}).then(r=>{ const l=r.map(x=>({nome:x.nome,em:x.fam_emoji,txt:`${fmtN(x.pontos)} pts`})); l.velho=r.velho; return l; })
+        :famRk('fam_vencedores_mes',{p_id:fam,p_mes:st.mes,p_var:k.v}).then(famVit))
+      :dia?rkSel(`diario?dia=eq.${st.dia}&var=eq.${k.v}&select=pontos,linhas,jogadores(nome,fam_emoji)&order=pontos.desc,quando.asc&limit=10`).then(r=>r.map(x=>({nome:(x.jogadores&&x.jogadores.nome)||'?',em:x.jogadores&&x.jogadores.fam_emoji,txt:`${fmtN(x.pontos)} pts`})))
       :rkFetch('rpc/vitorias_mes',{body:{p_mes:st.mes,p_var:k.v}}).then(r=>(r||[]).map(x=>({nome:x.nome,txt:`${x.vitorias} ${x.vitorias==1?'vitória':'vitórias'}`})));
     const qd=st.dia, qm=st.modo;
-    q.then(rows=>{ if(!box.isConnected||qd!==st.dia||qm!==st.modo) return;
-      if(!rows.length){ list.innerHTML=`<p class="muted">${dia?(st.dia===hoje?'Ninguém jogou ainda hoje. Seja o primeiro!':'Ninguém jogou nesse dia.'):'Ninguém venceu um dia neste mês ainda.'}</p>`; return; }
-      list.innerHTML=rkPodium(rows,r=>r.txt)+(dia?'':'<p class="muted" style="font-size:12px">Conta quem terminou o dia em 1º. O dia de hoje entra quando acabar.</p>');
-      /* você jogou esse dia mas ficou fora do top 10: mostra sua posição embaixo */
+    q.then(rows=>{ if(!box.isConnected||qd!==st.dia||qm!==st.modo||fam!==famFiltro()) return;
+      if(!rows.length){ list.innerHTML=`<p class="muted">${dia?(st.dia===hoje?(fam?'Ninguém da família jogou ainda hoje. Seja o primeiro!':'Ninguém jogou ainda hoje. Seja o primeiro!'):'Ninguém jogou nesse dia.'):'Ninguém venceu um dia neste mês ainda.'}</p>`+famVelho(rows); return; }
+      list.innerHTML=rkPodium(rows,r=>r.txt)+(dia?'':`<p class="muted" style="font-size:12px">${fam?'Conta quem terminou o dia em 1º da família.':'Conta quem terminou o dia em 1º.'} O dia de hoje entra quando acabar.</p>`)+famVelho(rows);
+      /* você jogou esse dia mas ficou fora do top 10: mostra sua posição embaixo (a família cabe inteira na lista) */
       const mine=dl[st.dia+'|R'];
-      if(dia&&me&&mine&&rows.length>=10&&!rows.some(r=>r.nome.toLowerCase()===me))
-        rkFetch(`diario?dia=eq.${st.dia}&var=eq.${k.v}&pontos=gt.${mine.score}&select=pontos&limit=1000`).then(r=>{ if(!box.isConnected||qd!==st.dia) return;
+      if(!fam&&dia&&me&&mine&&rows.length>=10&&!rows.some(r=>r.nome.toLowerCase()===me))
+        rkFetch(`diario?dia=eq.${st.dia}&var=eq.${k.v}&pontos=gt.${mine.score}&select=pontos&limit=1000`).then(r=>{ if(!box.isConnected||qd!==st.dia||famFiltro()) return;
           list.insertAdjacentHTML('beforeend',`<div class="rank rkme"><div class="kv me"><span>${r.length+1}º ${esc(myNick())} (você)</span><b>${fmtN(mine.score)} pts</b></div></div>`); }).catch(()=>{});
-    }).catch(()=>{ if(box.isConnected) list.innerHTML='<p class="muted">Ranking indisponível sem internet.</p>'; });
+    }).catch(e=>{ if(box.isConnected) list.innerHTML=`<p class="muted">${fam?esc(famErro(e)):'Ranking indisponível sem internet.'}</p>`; });
   };
+  famChipsLiga(box,()=>{ Object.keys(venc).forEach(x=>delete venc[x]); load(); });
   box.querySelectorAll('.rktabs button').forEach(b=>b.addEventListener('click',()=>{ st.modo=b.dataset.m; tabs(); load(); }));
   box.querySelectorAll('.rkmes button').forEach(b=>b.addEventListener('click',()=>{ st.mes=rkMonth(st.mes,+b.dataset.d); load(); }));
   setTimeout(load,store.get('ddb_rkq',[]).length?1500:0);
 }
+/* nome no ranking, com o emoji da família principal na frente (r.em, de jogadores.fam_emoji: js/31-familias.js) */
+const rkNome=r=>(r.em?`<span class="fem">${esc(r.em)}</span> `:'')+esc(r.nome);
+/* lê do banco pedindo também o emoji da família; se o banco ainda não tem essa coluna (supabase/familias.sql não rodou), lê sem ela */
+let rkSemEm=false;
+function rkSel(path){ const sem=p=>p.replace(/,fam_emoji/g,''); if(rkSemEm) return rkFetch(sem(path));
+  return rkFetch(path).catch(e=>{ if(/ranking 4/.test(e.message)&&/fam_emoji/.test(e.message+path)){ rkSemEm=true; return rkFetch(sem(path)); } throw e; }); }
 /* os 3 primeiros num pódio (2º, 1º, 3º) e o resto em lista */
 function rkPodium(list,fmt){
   const me=myNick().toLowerCase(), top=list.slice(0,3), ord=[1,0,2].filter(i=>top[i]);
-  return `<div class="podio">${ord.map(i=>`<div class="pd p${i+1}${top[i].nome.toLowerCase()===me?' me':''}"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${esc(top[i].nome)}</b><small>${fmt(top[i])}</small><i>${i+1}º</i></div>`).join('')}</div>`
-    +(list.length>3?`<div class="rank">${list.slice(3).map((r,i)=>`<div class="kv${r.nome.toLowerCase()===me?' me':''}"><span>${i+4}º ${esc(r.nome)}</span><b>${fmt(r)}</b></div>`).join('')}</div>`:'');
+  return `<div class="podio">${ord.map(i=>`<div class="pd p${i+1}${top[i].nome.toLowerCase()===me?' me':''}"><span class="md">${['🥇','🥈','🥉'][i]}</span><b>${rkNome(top[i])}</b><small>${fmt(top[i])}</small><i>${i+1}º</i></div>`).join('')}</div>`
+    +(list.length>3?`<div class="rank">${list.slice(3).map((r,i)=>`<div class="kv${r.nome.toLowerCase()===me?' me':''}"><span>${i+4}º ${rkNome(r)}</span><b>${fmt(r)}</b></div>`).join('')}</div>`:'');
 }
 function rkRows(list,fmt){
   const me=myNick().toLowerCase();
-  return `<div class="rank">${list.map((r,i)=>`<div class="kv${r.nome.toLowerCase()===me?' me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'º'} ${esc(r.nome)}</span><b>${fmt(r)}</b></div>`).join('')}</div>`;
+  return `<div class="rank">${list.map((r,i)=>`<div class="kv${r.nome.toLowerCase()===me?' me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'º'} ${rkNome(r)}</span><b>${fmt(r)}</b></div>`).join('')}</div>`;
 }
 function rkNoNick(){ return myNick()?'':'<p class="muted">Coloque seu nome no Perfil para aparecer no ranking.</p>'; }
 /* top 5 de uma fase, na caixa #rkPhase (fim da fase e apresentação da fase) */
 function rkPhaseBox(w,ph){
   const box=$('#rkPhase'); if(!box) return; if(!rkOn()){ box.hidden=true; return; }
   const def=CWD(w).phases[ph-1], menor=def.st.by!=='lines';
-  box.innerHTML='<p class="muted">🏆 Carregando ranking…</p>';
+  box.innerHTML='<p class="muted" style="margin-top:10px">🏆 Ranking da fase</p>'+famChips()+'<div class="rkph"><p class="muted">Carregando…</p></div>'+rkNoNick();
+  const list=box.querySelector('.rkph');
+  const load=()=>{ const fam=famFiltro(); list.innerHTML='<p class="muted">Carregando…</p>';
+    (fam?famRk('fam_rank_fase',{p_id:fam,p_fase:`${w}-${ph}`,p_menor:menor}).then(r=>{ const l=r.map(x=>({nome:x.nome,estrelas:x.estrelas,valor:+x.valor,em:x.fam_emoji})); l.velho=r.velho; return l; })
+      :rkSel(`recordes?fase=eq.${w}-${ph}&select=estrelas,valor,jogadores(nome,fam_emoji)&order=estrelas.desc,valor.${menor?'asc':'desc'},quando.asc&limit=5`)
+        .then(rows=>rows.map(r=>({nome:(r.jogadores&&r.jogadores.nome)||'?',estrelas:r.estrelas,valor:+r.valor,em:r.jogadores&&r.jogadores.fam_emoji}))))
+      .then(l=>{ if(!box.isConnected||fam!==famFiltro()) return;
+        list.innerHTML=(l.length?rkRows(l,r=>'★'.repeat(r.estrelas)+' · '+rkFmt(def,r.valor)):`<p class="muted">${fam?'Ninguém da família completou ainda. Seja o primeiro!':'Ninguém completou ainda. Seja o primeiro!'}</p>`)+famVelho(l); })
+      .catch(e=>{ if(box.isConnected) list.innerHTML=`<p class="muted">${fam?esc(famErro(e)):'🏆 Ranking indisponível sem internet.'}</p>`; }); };
+  famChipsLiga(box,load);
   /* se acabou de mandar um recorde, espera um pouco para ele já aparecer na lista */
-  setTimeout(()=>rkFetch(`recordes?fase=eq.${w}-${ph}&select=estrelas,valor,jogadores(nome)&order=estrelas.desc,valor.${menor?'asc':'desc'},quando.asc&limit=5`)
-    .then(rows=>{ if(!box.isConnected) return; const list=rows.map(r=>({nome:(r.jogadores&&r.jogadores.nome)||'?',estrelas:r.estrelas,valor:+r.valor}));
-      box.innerHTML='<p class="muted" style="margin-top:10px">🏆 Ranking da fase</p>'+(list.length?rkRows(list,r=>'★'.repeat(r.estrelas)+' · '+rkFmt(def,r.valor)):'<p class="muted">Ninguém completou ainda. Seja o primeiro!</p>')+rkNoNick(); })
-    .catch(()=>{ if(box.isConnected) box.innerHTML='<p class="muted">🏆 Ranking indisponível sem internet.</p>'; }),store.get('ddb_rkq',[]).length?1500:0);
+  setTimeout(load,store.get('ddb_rkq',[]).length?1500:0);
 }
-/* ranking geral: estrelas da campanha e recorde do Sozinho */
-function rkOpenGeneral(){
-  rkSyncMe();
-  openEnd('<h2>🏆 Ranking</h2><div class="tabs" id="rkTabs"><button type="button" class="sel" data-k="estrelas">⭐ Campanha</button><button type="button" data-k="solo">🎯 Sozinho</button></div><div id="rkGen"></div>'+rkNoNick(),[{t:'Fechar',cls:'ghost',on:closeEnd}]);
-  const load=k=>{ const box=$('#rkGen'); box.innerHTML='<p class="muted">Carregando…</p>';
-    rkFetch(`jogadores?select=nome,estrelas,solo&${k}=gt.0&order=${k}.desc,atualizado.asc&limit=20`)
-      .then(rows=>{ if(!box.isConnected) return; box.innerHTML=rows.length?rkRows(rows,r=>k==='estrelas'?r.estrelas+' ⭐':fmtN(r.solo)+' pts'):'<p class="muted">Ninguém ainda.</p>'; })
-      .catch(()=>{ if(box.isConnected) box.innerHTML='<p class="muted">Ranking indisponível sem internet.</p>'; }); };
-  $$('#rkTabs button').forEach(b=>b.addEventListener('click',()=>{ $$('#rkTabs button').forEach(x=>x.classList.toggle('sel',x===b)); load(b.dataset.k); }));
-  load('estrelas');
+/* ranking geral: estrelas da campanha e recorde do Sozinho (fam: já abre com essa família escolhida no filtro) */
+function rkOpenGeneral(fam){
+  rkSyncMe(); if(typeof fam==='string'&&fam) store.set('ddb_famfiltro',fam);
+  openEnd('<h2>🏆 Ranking</h2>'+famChips()+'<div class="tabs" id="rkTabs"><button type="button" class="sel" data-k="estrelas">⭐ Campanha</button><button type="button" data-k="solo">🎯 Sozinho</button></div><div id="rkGen"></div>'+rkNoNick(),
+    [{t:'👨‍👩‍👧 Famílias',on:()=>famTela(famFiltro())},{t:'Fechar',cls:'ghost',on:closeEnd}]);
+  let k='estrelas';
+  const load=()=>{ const box=$('#rkGen'), f=famFiltro(), qk=k; box.innerHTML='<p class="muted">Carregando…</p>';
+    (f?famRk('fam_rank_geral',{p_id:f,p_tipo:qk}):rkSel(`jogadores?select=nome,estrelas,solo,fam_emoji&${qk}=gt.0&order=${qk}.desc,atualizado.asc&limit=20`))
+      .then(rows=>{ if(!box.isConnected||f!==famFiltro()||qk!==k) return; const l=rows.map(r=>({nome:r.nome,estrelas:r.estrelas,solo:r.solo,em:r.fam_emoji}));
+        box.innerHTML=(l.length?rkRows(l,r=>qk==='estrelas'?r.estrelas+' ⭐':fmtN(r.solo)+' pts'):'<p class="muted">Ninguém ainda.</p>')+famVelho(rows); })
+      .catch(e=>{ if(box.isConnected) box.innerHTML=`<p class="muted">${f?esc(famErro(e)):'Ranking indisponível sem internet.'}</p>`; }); };
+  $$('#rkTabs button').forEach(b=>b.addEventListener('click',()=>{ $$('#rkTabs button').forEach(x=>x.classList.toggle('sel',x===b)); k=b.dataset.k; load(); }));
+  famChipsLiga($('#endBody'),load);
+  load();
 }
 if(rkOn()){ const b=$('#campRank'); if(b){ b.hidden=false; b.addEventListener('click',rkOpenGeneral); } setTimeout(rkSyncMe,3000); }

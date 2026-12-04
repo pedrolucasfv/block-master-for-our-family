@@ -563,3 +563,24 @@ textarea.sgta{font:inherit;font-size:15px;line-height:1.4;word-break:normal;min-
 .tmapa{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(180px,60%);margin:10px auto 4px;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--muted) 18%,transparent)}
 .tmapa i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--muted) 30%,transparent)}
 #spRank .tmapa{width:min(260px,90%)}
+/* famílias (js/31-familias.js): cartões das famílias, cabeçalho com a cor dela, escolha de emoji e cor, filtro nos rankings */
+#famBody{display:flex;flex-direction:column;gap:12px}#famBody h1{margin:0}#famBody .card{margin:0}
+.famlist{display:flex;flex-direction:column;gap:10px}
+.famcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;font:inherit;color:var(--ptext);background:var(--panel);border-radius:18px;padding:12px 16px;box-shadow:var(--neu-out);border-left:8px solid var(--fc,#888);cursor:pointer}
+.famcard .famtx{flex:1;display:flex;flex-direction:column;min-width:0}.famcard b{font-size:17px}.famcard small{font-size:12px;color:var(--pmuted)}.famcard .go{font-size:26px;opacity:.6}
+.famem{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--fc,#888);font-size:26px;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.famhd{display:flex;align-items:center;gap:14px;padding:6px 0 10px;border-bottom:4px solid var(--fc,#888);margin-bottom:6px}.famhd .famem{width:58px;height:58px;font-size:32px}
+.famhd h1,.famhd h2{margin:0;line-height:1.1}.famhd small{font-size:13px;color:var(--muted)}
+.famacts{gap:8px}.famacts .btn{font-size:15px;padding:12px}.famacts .btn:disabled{opacity:.45}
+.famopts{display:flex;flex-direction:column;gap:8px}.btn.famdel{color:#c62828}
+#famBody .card .btn+.btn{margin-top:8px}
+.fammb{align-items:center}.fammb.toca{cursor:pointer}.fampap{display:block;font-size:12px}
+.fampd{flex:none;gap:6px}.fampd .btn{width:auto;padding:8px 12px;font-size:14px}
+.famlab{margin:6px 0 4px;font-size:13px}
+.famems{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.famems button{font-size:24px;padding:6px 0;border-radius:12px;background:var(--chip);border:0;cursor:pointer}.famems .sel{outline:3px solid var(--sel);outline-offset:-1px;background:var(--panel)}
+.famcores{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:6px}.famcores button{width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.8)}.famcores .sel{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--text)}
+.famchip{display:inline-block;padding:2px 9px;margin:2px 0;border-radius:10px;background:var(--chip);border-left:5px solid var(--fc,#888);font-size:13px;color:var(--text)}
+.famfil{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.famfil::-webkit-scrollbar{display:none}
+.famfil .chip{flex:none;border:0;font:inherit;font-size:13px;padding:6px 10px;color:var(--text);cursor:pointer;white-space:nowrap}.famfil .chip.sel{background:var(--sel);color:var(--selText)}
+.fem{font-size:.95em}

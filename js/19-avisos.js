@@ -41,17 +41,18 @@ async function avRender(){
 /* aviso tocado: ?dia=1 abre o Desafio do dia; ?fase=3-8 abre a fase da campanha */
 function avFromLink(){
   let q=null; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
-  if(!q.get('dia')&&!q.get('fase')&&!q.get('sug')) return;
+  if(!q.get('dia')&&!q.get('fase')&&!q.get('sug')&&!q.get('fam')) return;
   try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
   avGo('?'+q.toString());
 }
-/* abre o que o aviso fala: ?d=id (desafio), ?dia=1 (Desafio do dia), ?fase=3-8 (fase da campanha), ?sug=12 (sugestão) */
+/* abre o que o aviso fala: ?d=id (desafio), ?dia=1 (Desafio do dia), ?fase=3-8 (fase da campanha), ?sug=12 (sugestão), ?fam=id (família) */
 function avGo(url){
   let q; try{ q=new URLSearchParams(String(url||'').split('?')[1]||''); }catch(e){ return; }
   const d=q.get('d'), fase=q.get('fase');
   if(d&&/^[0-9a-f]{8}$/.test(d)){ dsList(); dsOpen(d); return; }
   if(q.get('dia')){ closeEnd(); $('#goDaily').click(); return; }
   const sg=q.get('sug'); if(sg&&/^\d{1,12}$/.test(sg)){ closeEnd(); sugTela(+sg); return; }
+  const fm=q.get('fam'); if(fm&&/^[0-9a-f]{8}$/.test(fm)){ famTela(fm); return; }
   const m=/^(\d{1,2})-(\d{1,2})$/.exec(fase||''); if(!m) return; const w=+m[1], ph=+m[2];
   if(!CWORLDS[w-1]||!CWORLDS[w-1].phases[ph-1]) return; closeEnd(); openCamp(w); if(campOpen(campLoad('solo'),w,ph)) campIntro(w,ph);
 }

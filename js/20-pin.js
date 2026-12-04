@@ -66,6 +66,7 @@ async function pinSair(){
 /* ===================== quadro no Perfil (Configurações) ===================== */
 let pinRT=0;
 function pinRender(){
+  if(typeof famBoxRender==='function') famBoxRender(); /* quadro das famílias (js/31-familias.js) fica logo abaixo e depende do PIN */
   const box=$('#pinBox'); if(!box) return; box.hidden=!rkOn(); if(!rkOn()) return;
   const nome=myNick(), q=store.get('ddb_pgquando',0);
   const bt=(id,t,cls)=>`<button type="button" class="btn small ${cls||''}" id="${id}">${t}</button>`;

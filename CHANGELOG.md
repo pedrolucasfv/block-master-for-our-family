@@ -3,6 +3,11 @@
 A versão atual aparece no rodapé do menu principal. Cada vez que algo novo vai para o site, o número sobe aqui e em `VERSAO` (`js/02-core.js`).
 Número grande (1.x) = novidade; número depois do segundo ponto (1.4.1) = correção pequena.
 
+## 1.33 · 04/12/2026
+- 👨‍👩‍👧 **Famílias:** crie a sua família no jogo (nome, emoji e cor) e convide o pessoal pelo WhatsApp ou QR code. Quem abre o convite pede para entrar e os líderes aceitam. Tem também um convite que entra direto, para mandar só para quem é da família. Cada pessoa pode estar em até 3 famílias.
+- 🏆 **Ranking da família:** nos rankings da campanha, do Sozinho, de cada fase e do Desafio do dia, escolha a família lá em cima para ver só quem é dela. As vitórias do mês contam quem ficou em 1º da família.
+- ⭐ **Família principal:** o emoji dela aparece ao lado do seu nome nos rankings. As famílias ficam no Perfil (Ajustes) e no botão "👨‍👩‍👧 Famílias" do ranking. Para entrar numa família, o nome precisa ter PIN.
+
 ## 1.32 · 28/11/2026
 - 🔊 **Sons novos dos blocos:** os sons de linha agora são gravados, um para cada bloco: o bambu cortado pela espada, a joaninha voando, os tijolos caindo, o ursinho, o robô, o bolo e todos os outros. A Bala ainda não tem som próprio e continua com a kalimba. Para ouvir, toque no tema das peças nas Configurações.
 

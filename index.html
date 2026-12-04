@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=1.32">
-<link rel="stylesheet" href="css/worlds.css?v=1.32">
-<link rel="stylesheet" href="css/ui.css?v=1.32">
+<link rel="stylesheet" href="css/base.css?v=1.33">
+<link rel="stylesheet" href="css/worlds.css?v=1.33">
+<link rel="stylesheet" href="css/ui.css?v=1.33">
 </head>
 <body>
 <div id="app">
@@ -70,6 +70,14 @@
   <div class="pad">
     <div class="topnav"><button class="back" id="sugBack">← Voltar</button></div>
     <div id="sugBody"></div>
+  </div>
+</section>
+
+<!-- FAMÍLIAS (espaços tipo clã, com ranking só de quem é da família) -->
+<section id="fam" class="screen">
+  <div class="pad">
+    <div class="topnav"><button class="back" id="famBack">← Voltar</button></div>
+    <div id="famBody"></div>
   </div>
 </section>
 
@@ -200,7 +208,7 @@
     <h1 id="setTitle">Configurações</h1>
     <div class="card" id="devCard" hidden><h2>🤖 Modo teste</h2><p class="muted">Ligado. Na sala, quem criou vê "Aparelho de teste": um celular de mentira que entra na sala e joga sozinho. Toque 7 vezes no título para desligar.</p>
       <div class="toggles" style="margin-top:12px;grid-template-columns:1fr"><button type="button" class="tog" id="tDevAll"><span>🔓 Liberar tudo</span><small>todos os mundos, fases, temas e versões douradas, só para ver (o progresso de verdade continua guardado)</small></button></div></div>
-    <div class="card"><h2>Meu perfil</h2><div id="profBox"></div><div id="pinBox" class="pinbox" hidden></div></div>
+    <div class="card"><h2>Meu perfil</h2><div id="profBox"></div><div id="pinBox" class="pinbox" hidden></div><div id="famBox" class="pinbox" hidden></div></div>
     <div class="card">
       <h2>Altura da peça ao arrastar</h2>
       <p class="muted">Distância entre o dedo e a peça enquanto você arrasta.</p>
@@ -364,35 +372,36 @@
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="js/01-engine.js?v=1.32"></script>
-<script src="js/02-core.js?v=1.32"></script>
-<script src="js/03-blocks.js?v=1.32"></script>
-<script src="js/04-audio.js?v=1.32"></script>
-<script src="js/05-menus.js?v=1.32"></script>
-<script src="js/06-board.js?v=1.32"></script>
-<script src="js/07-duel.js?v=1.32"></script>
-<script src="js/08-solo.js?v=1.32"></script>
-<script src="js/09-net.js?v=1.32"></script>
-<script src="js/10-shared.js?v=1.32"></script>
-<script src="js/11-bosses.js?v=1.32"></script>
-<script src="js/12-campaign.js?v=1.32"></script>
-<script src="js/13-spectator.js?v=1.32"></script>
-<script src="js/14-main.js?v=1.32"></script>
-<script src="js/15-npc.js?v=1.32"></script>
-<script src="js/16-ranking.js?v=1.32"></script>
-<script src="js/17-desafio.js?v=1.32"></script>
-<script src="js/18-sala-link.js?v=1.32"></script>
-<script src="js/19-avisos.js?v=1.32"></script>
-<script src="js/20-pin.js?v=1.32"></script>
-<script src="js/21-chat.js?v=1.32"></script>
-<script src="js/22-ja.js?v=1.32"></script>
-<script src="js/23-idioma.js?v=1.32"></script>
-<script src="js/24-novidades.js?v=1.32"></script>
-<script src="js/25-instalar.js?v=1.32"></script>
-<script src="js/26-voltar.js?v=1.32"></script>
-<script src="js/27-sugestoes.js?v=1.32"></script>
-<script src="js/28-tutorial.js?v=1.32"></script>
-<script src="js/29-cabo.js?v=1.32"></script>
-<script src="js/30-territorio.js?v=1.32"></script>
+<script src="js/01-engine.js?v=1.33"></script>
+<script src="js/02-core.js?v=1.33"></script>
+<script src="js/03-blocks.js?v=1.33"></script>
+<script src="js/04-audio.js?v=1.33"></script>
+<script src="js/05-menus.js?v=1.33"></script>
+<script src="js/06-board.js?v=1.33"></script>
+<script src="js/07-duel.js?v=1.33"></script>
+<script src="js/08-solo.js?v=1.33"></script>
+<script src="js/09-net.js?v=1.33"></script>
+<script src="js/10-shared.js?v=1.33"></script>
+<script src="js/11-bosses.js?v=1.33"></script>
+<script src="js/12-campaign.js?v=1.33"></script>
+<script src="js/13-spectator.js?v=1.33"></script>
+<script src="js/14-main.js?v=1.33"></script>
+<script src="js/15-npc.js?v=1.33"></script>
+<script src="js/16-ranking.js?v=1.33"></script>
+<script src="js/17-desafio.js?v=1.33"></script>
+<script src="js/18-sala-link.js?v=1.33"></script>
+<script src="js/19-avisos.js?v=1.33"></script>
+<script src="js/20-pin.js?v=1.33"></script>
+<script src="js/21-chat.js?v=1.33"></script>
+<script src="js/22-ja.js?v=1.33"></script>
+<script src="js/23-idioma.js?v=1.33"></script>
+<script src="js/24-novidades.js?v=1.33"></script>
+<script src="js/25-instalar.js?v=1.33"></script>
+<script src="js/26-voltar.js?v=1.33"></script>
+<script src="js/27-sugestoes.js?v=1.33"></script>
+<script src="js/28-tutorial.js?v=1.33"></script>
+<script src="js/29-cabo.js?v=1.33"></script>
+<script src="js/30-territorio.js?v=1.33"></script>
+<script src="js/31-familias.js?v=1.33"></script>
 </body>
 </html>
